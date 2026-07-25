@@ -315,6 +315,19 @@
 			</test>
 		</switch>
 
+		<switch name="/controls/indicators/atc-fail">
+			<default value="0"/>
+			<test logic="AND" value="1">
+				<test logic="OR" value="1">
+					/systems/atc/failed eq 1
+					/controls/switches/annun-test eq 1
+				</test>
+				<test logic="OR" value="1">
+					/systems/electrical/bus/dc-ess ge 25
+				</test>
+			</test>
+		</switch>
+
 		<switch name="/controls/indicators/atc-msg">
 			<default value="0"/>
 			<test logic="AND" value="1">
