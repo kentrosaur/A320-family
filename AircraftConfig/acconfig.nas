@@ -146,7 +146,8 @@ var mismatch_chk = func {
 		}
 		print("Error: Version");
 		welcome_dlg.close();
-	} else if (getprop("/gear/gear[0]/wow") == 0 or getprop("/position/altitude-ft") >= 15000) {
+	} else if ((getprop("/gear/gear[0]/wow") == 0 or getprop("/position/altitude-ft") >= 15000) and !contains(airborne,getprop("/sim/startup-state"))) {
+        setprop("/systems/acconfig/mismatch-code", "0x223");
 		setprop("/systems/acconfig/mismatch-reason", "Preposterous configuration detected for initialization. Check your position or scenery.");
 		if (getprop("/systems/acconfig/out-of-date") != 1) {
 			error_mismatch.open();
@@ -608,12 +609,12 @@ var takeoff = func {
 					setprop("/ECAM/to-config-test", 0);
 				}, 1);
 				# TODO calculate actual values for this
-				#fmgc.FMGCInternal.v1set = 1;
-				#fmgc.FMGCInternal.v1 = 142;
-				#fmgc.FMGCInternal.vrset = 1;
-				#fmgc.FMGCInternal.vr = 145;
-				#fmgc.FMGCInternal.v2set = 1;
-				#fmgc.FMGCInternal.v2 = 153;
+				fmgc.FMGCInternal.v1 = 142;
+				fmgc.FMGCInternal.v1set = 1;
+				fmgc.FMGCInternal.vr = 145;
+				fmgc.FMGCInternal.vrset = 1;
+				fmgc.FMGCInternal.v2 = 153;
+				fmgc.FMGCInternal.v2set = 1;
 			}
 		});
     }
