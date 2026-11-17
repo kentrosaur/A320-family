@@ -138,6 +138,7 @@ var versionCheck = func() {
 }
 
 var mismatch_chk = func {
+    var airborne = ["cruise","approach","landing"];
 	if (!versionCheck()) {
 		setprop("/systems/acconfig/mismatch-reason", "FGFS version is too old! Please update FlightGear to at least " ~ getprop("/sim/minimum-fg-version") ~ ".");
 		if (getprop("/systems/acconfig/out-of-date") != 1) {
@@ -193,6 +194,12 @@ setlistener("/sim/signals/fdm-initialized", func {
 		acconfig.taxi();
 	} else if (getprop("/sim/aircraft-state") == "takeoff") {
 		acconfig.takeoff();
+	} else if (getprop("/sim/aircraft-state") == "cruise") {
+		acconfig.cruise();
+	} else if (getprop("/sim/aircraft-state") == "approach") {
+		acconfig.approach();
+	} else if (getprop("/sim/aircraft-state") == "landing") {
+		acconfig.landing();
 	}
 });
 
@@ -610,6 +617,83 @@ var takeoff = func {
 			}
 		});
 	}
+}
+
+var landing = func {
+	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 0);
+	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 0);
+	taxi();
+		var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
+			if (pts.Engines.Engine.state[0].getValue() == 3) {
+                print("starting landing engines");
+				removelistener(eng_one_chk_c);
+				#pts.Controls.Gear.leverCockpit.setValue(1);
+				setprop("/controls/flight/elevator-trim", -0.047);
+				setprop("/controls/switches/strobe", 1.0);
+				setprop("/controls/lighting/taxi-light-switch", 0);
+				setprop("/controls/switches/landing-lights-l", 1);
+				setprop("/controls/switches/landing-lights-r", 1);
+				setprop("/controls/lighting/turnoff-light-switch", 0);
+				pts.Controls.Flight.speedbrakeArm.setValue(1);
+				setprop("/controls/atc/mode-knob", 4);
+				atc.transponderPanel.modeSwitch(5);
+				setprop("/controls/flight/flaps", 1);
+				systems.Autobrake.arm_autobrake(2);
+				setprop("/controls/engines/engine[0]/throttle", 0.555);
+				setprop("/controls/engines/engine[1]/throttle", 0.555);
+
+				#libraries.toggleSTD();
+				setprop("/it-autoflight/input/kts", 140);
+				fcu.FCUController.SPDPush();
+				#setprop("/it-autoflight/input/hdg", 90);
+#				fcu.FCUController.HDGPush();
+				setprop("/it-autoflight/input/alt", 3000);
+				fcu.FCUController.ALTPull();
+				settimer(func {
+					mcdu_land();
+				}, 6);
+			}
+		});
+}
+
+var mcdu_land = func {
+	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 4);
+	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 1);
+	fcu.FCUController.ATHR();
+	fcu.FCUController.AP1();
+    print("mcdu_appr");
+	fmgc.flightPlanController.reset(2);
+	fmgc.flightPlanController.init();
+	fmgc.FMGCInternal.altAirport = "EDDH";
+	fmgc.FMGCInternal.altAirportSet = 1;
+	fmgc.FMGCInternal.depApt = "EDDV";
+	fmgc.FMGCInternal.arrApt = "EDDV";
+    fmgc.FMGCInternal.toFromSet = 1;
+    fmgc.flightPlanController.updateAirports(fmgc.FMGCInternal.depApt, fmgc.FMGCInternal.arrApt, 2);
+    fmgc.updateARPT();
+    fmgc.updateArptLatLon();
+	fmgc.FMGCInternal.costIndex = 30;
+	fmgc.FMGCInternal.costIndexSet = 1;
+	fmgc.FMGCInternal.flightNum = "CCC666";
+	fmgc.FMGCInternal.flightNumSet = 1;
+	fmgc.FMGCInternal.crzFt = 8000;
+	fmgc.FMGCInternal.crzSet = 1;
+	fmgc.FMGCInternal.zfw = 116.6;
+	fmgc.FMGCInternal.zfwSet = 1;
+	fmgc.FMGCInternal.ldgConfig3 = 0;
+	fmgc.FMGCInternal.ldgConfigFull = 1;
+	fmgc.FMGCInternal.phase = 4;
+    settimer(func {
+        print("MCDU APPR SET");
+        fmgc.FMGCInternal.decel = 1;
+        #fmgc.FMGCInternal.crzSet = 1;
+        #setprop("/instrumentation/nd/symbols/decel/show", 0); 
+        fmgc.FMGCInternal.phase = 5;
+    }, 6);
+    fcu.FCUController.SPDPush();
+    setprop("/modes/pfd/ILS1", 1);
+	fcu.FCUController.APPRButton();
+	fcu.FCUController.AP2();
 }
 
 setlistener("/systems/start-up-on-start", func() {
