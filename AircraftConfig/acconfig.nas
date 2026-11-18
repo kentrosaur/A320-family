@@ -642,32 +642,33 @@ var landing = func {
 				setprop("/controls/engines/engine[0]/throttle", 0.555);
 				setprop("/controls/engines/engine[1]/throttle", 0.555);
 
-				#libraries.toggleSTD();
+				#core.toggleSTD();
 				setprop("/it-autoflight/input/kts", 140);
 				fcu.FCUController.SPDPush();
+                #fcu.FCUController.ATHR();
 				#setprop("/it-autoflight/input/hdg", 90);
 #				fcu.FCUController.HDGPush();
 				setprop("/it-autoflight/input/alt", 3000);
 				fcu.FCUController.ALTPull();
 				settimer(func {
 					mcdu_land();
-				}, 6);
+				}, 3);
 			}
 		});
 }
 
 var mcdu_land = func {
+	fcu.FCUController.ATHR();
 	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 4);
 	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 1);
-	fcu.FCUController.ATHR();
-	fcu.FCUController.AP1();
     print("mcdu_appr");
 	fmgc.flightPlanController.reset(2);
 	fmgc.flightPlanController.init();
 	fmgc.FMGCInternal.altAirport = "EDDH";
 	fmgc.FMGCInternal.altAirportSet = 1;
-	fmgc.FMGCInternal.depApt = "EDDV";
-	fmgc.FMGCInternal.arrApt = "EDDV";
+    var aprt = getprop("/sim/startup/options/airport");
+	fmgc.FMGCInternal.depApt = aprt;
+	fmgc.FMGCInternal.arrApt = aprt;
     fmgc.FMGCInternal.toFromSet = 1;
     fmgc.flightPlanController.updateAirports(fmgc.FMGCInternal.depApt, fmgc.FMGCInternal.arrApt, 2);
     fmgc.updateARPT();
@@ -676,7 +677,7 @@ var mcdu_land = func {
 	fmgc.FMGCInternal.costIndexSet = 1;
 	fmgc.FMGCInternal.flightNum = "CCC666";
 	fmgc.FMGCInternal.flightNumSet = 1;
-	fmgc.FMGCInternal.crzFt = 8000;
+	fmgc.FMGCInternal.crzFt = 3000;
 	fmgc.FMGCInternal.crzSet = 1;
 	fmgc.FMGCInternal.zfw = 116.6;
 	fmgc.FMGCInternal.zfwSet = 1;
@@ -685,15 +686,16 @@ var mcdu_land = func {
 	fmgc.FMGCInternal.phase = 4;
     settimer(func {
         print("MCDU APPR SET");
+        fcu.FCUController.AP1();
+        fcu.FCUController.AP2();
         fmgc.FMGCInternal.decel = 1;
         #fmgc.FMGCInternal.crzSet = 1;
         #setprop("/instrumentation/nd/symbols/decel/show", 0); 
         fmgc.FMGCInternal.phase = 5;
-    }, 6);
+    }, 3);
     fcu.FCUController.SPDPush();
     setprop("/modes/pfd/ILS1", 1);
 	fcu.FCUController.APPRButton();
-	fcu.FCUController.AP2();
 }
 
 setlistener("/systems/start-up-on-start", func() {
