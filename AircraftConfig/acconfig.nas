@@ -780,7 +780,7 @@ var set_mcdu = func {
 	print("mcdu_appr");
 	fmgc.flightPlanController.reset(2);
 	fmgc.flightPlanController.init();
-	fmgc.FMGCInternal.altAirport = "EDDH";
+	fmgc.FMGCInternal.altAirport = "EDDW";
 	fmgc.FMGCInternal.altAirportSet = 1;
 	var aprt = getprop("/sim/startup/options/airport");
 	fmgc.FMGCInternal.depApt = aprt;
@@ -805,6 +805,9 @@ var set_mcdu = func {
 	fmgc.FMGCInternal.zfwSet = 1;
 	fmgc.FMGCInternal.ldgConfig3 = 0;
 	fmgc.FMGCInternal.ldgConfigFull = 1;
+	# VAPPR = VLS + 5 * 1/3* headwind
+	fmgc.FMGCInternal.vapp_appr = 138;
+	fmgc.FMGCInternal.vappSpeedSet = 1;
 	fmgc.FMGCInternal.phase = 4;
 }
 
