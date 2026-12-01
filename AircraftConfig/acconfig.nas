@@ -824,7 +824,13 @@ var mcdu_land = func {
         #setprop("/instrumentation/nd/symbols/decel/show", 0);
         fmgc.FMGCInternal.phase = 5;
         reset_athr();
+        # IESI doesn't like the jbsim shift
+		setprop("/instrumentation/iesi/att-reset-cmd", true);
+		settimer(func {
+			setprop("/instrumentation/iesi/att-reset-cmd", false);
+		}, 2.5);
         #fcu.FCUController.ATHR();
+
 	}, 2);
 	fcu.FCUController.SPDPush();
 	setprop("/modes/pfd/ILS1", 1);
