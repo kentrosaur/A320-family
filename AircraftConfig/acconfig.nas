@@ -625,33 +625,33 @@ var cruise = func {
 	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 0);
 	taxi();
     print("taxi done");
-		var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
-			if (pts.Engines.Engine.state[0].getValue() == 3) {
-				print("starting cruise engines");
-				removelistener(eng_one_chk_c);
-				pts.Controls.Gear.leverCockpit.setValue(0);
-				setprop("/controls/flight/elevator-trim", -0.047);
-				setprop("/controls/switches/strobe", 1.0);
-				setprop("/controls/lighting/taxi-light-switch", 0);
-				setprop("/controls/switches/landing-lights-l", 0);
-				setprop("/controls/switches/landing-lights-r", 0);
-				setprop("/controls/lighting/turnoff-light-switch", 0);
-				pts.Controls.Flight.speedbrakeArm.setValue(0);
-				setprop("/controls/atc/mode-knob", 4);
-				atc.transponderPanel.modeSwitch(5);
-				set_eng(0.555);
-				core.toggleSTD();
+	var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
+		if (pts.Engines.Engine.state[0].getValue() == 3) {
+			print("starting cruise engines");
+			removelistener(eng_one_chk_c);
+			pts.Controls.Gear.leverCockpit.setValue(0);
+			setprop("/controls/flight/elevator-trim", -0.047);
+			setprop("/controls/switches/strobe", 1.0);
+			setprop("/controls/lighting/taxi-light-switch", 0);
+			setprop("/controls/switches/landing-lights-l", 0);
+			setprop("/controls/switches/landing-lights-r", 0);
+			setprop("/controls/lighting/turnoff-light-switch", 0);
+			pts.Controls.Flight.speedbrakeArm.setValue(0);
+			setprop("/controls/atc/mode-knob", 4);
+			atc.transponderPanel.modeSwitch(5);
+			set_eng(0.555);
+			core.toggleSTD();
 #				fcu.FCUController.SPDPush();
 #				fcu.FCUController.HDGPush();
-				setprop("/it-autoflight/input/kts", 270);
-				#setprop("/it-autoflight/input/hdg", 90);
-				setprop("/it-autoflight/input/alt", 27000);
-				fcu.FCUController.ALTPull();
-				settimer(func {
-					cruise_b();
-				}, 6);
-			}
-		});
+			setprop("/it-autoflight/input/kts", 270);
+			#setprop("/it-autoflight/input/hdg", 90);
+			setprop("/it-autoflight/input/alt", 27000);
+			fcu.FCUController.ALTPull();
+			settimer(func {
+				cruise_b();
+			}, 6);
+		}
+	});
 }
 
 var cruise_b = func {
@@ -665,101 +665,77 @@ var approach = func {
 	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 0);
 	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 0);
 	taxi();
-		var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
-			if (pts.Engines.Engine.state[0].getValue() == 3) {
-				print("starting approach engines");
-				removelistener(eng_one_chk_c);
-				pts.Controls.Gear.leverCockpit.setValue(0);
-				setprop("/controls/flight/elevator-trim", -0.047);
-				setprop("/controls/switches/strobe", 1.0);
-				setprop("/controls/lighting/taxi-light-switch", 0);
-				setprop("/controls/switches/landing-lights-l", 1);
-				setprop("/controls/switches/landing-lights-r", 1);
-				setprop("/controls/lighting/turnoff-light-switch", 0);
-				pts.Controls.Flight.speedbrakeArm.setValue(0);
-				setprop("/controls/atc/mode-knob", 4);
-				atc.transponderPanel.modeSwitch(5);
-				set_eng(0.555);
-				#libraries.toggleSTD();
-				setprop("/it-autoflight/input/kts", 210);
-				fcu.FCUController.SPDPush();
-				#setprop("/it-autoflight/input/hdg", 90);
-				#fcu.FCUController.HDGPush();
-				setprop("/it-autoflight/input/alt", 6000);
-				fcu.FCUController.ALTPull();
-				settimer(func {
-					mcdu_appr();
-				}, 6);
-			}
-		});
+	var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
+		if (pts.Engines.Engine.state[0].getValue() == 3) {
+			print("starting approach engines");
+			removelistener(eng_one_chk_c);
+			pts.Controls.Gear.leverCockpit.setValue(0);
+			setprop("/controls/flight/elevator-trim", -0.047);
+			setprop("/controls/switches/strobe", 1.0);
+			setprop("/controls/lighting/taxi-light-switch", 0);
+			setprop("/controls/switches/landing-lights-l", 0);
+			setprop("/controls/switches/landing-lights-r", 0);
+			setprop("/controls/lighting/turnoff-light-switch", 0);
+			pts.Controls.Flight.speedbrakeArm.setValue(0);
+			setprop("/controls/atc/mode-knob", 4);
+			atc.transponderPanel.modeSwitch(5);
+			set_eng(0.555);
+			core.toggleSTD();
+			setprop("/it-autoflight/input/kts", 210);
+			fcu.FCUController.SPDPush();
+			#setprop("/it-autoflight/input/hdg", 90);
+			#fcu.FCUController.HDGPush();
+			setprop("/it-autoflight/input/alt", 10000);
+			fcu.FCUController.ALTPull();
+			settimer(func {
+				set_mcdu();
+			}, 2);
+			# taxib done at qnh set
+			settimer(func {
+				mcdu_appr();
+			}, 4);
+		}
+	});
 }
 
-var mcdu_appr = func {
-	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 4);
-	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 1);
-	fcu.FCUController.ATHR();
-	fcu.FCUController.AP1();
-	print("mcdu_appr");
-	fmgc.flightPlanController.reset(2);
-	fmgc.flightPlanController.init();
-	fmgc.FMGCInternal.altAirport = "EDDH";
-	fmgc.FMGCInternal.altAirportSet = 1;
-	fmgc.FMGCInternal.depApt = "EDDV";
-	fmgc.FMGCInternal.arrApt = "EDDV";
-	fmgc.FMGCInternal.toFromSet = 1;
-	fmgc.flightPlanController.updateAirports(fmgc.FMGCInternal.depApt, fmgc.FMGCInternal.arrApt, 2);
-	fmgc.updateARPT();
-	fmgc.updateArptLatLon();
-	fmgc.FMGCInternal.costIndex = 30;
-	fmgc.FMGCInternal.costIndexSet = 1;
-	fmgc.FMGCInternal.flightNum = "CCC666";
-	fmgc.FMGCInternal.flightNumSet = 1;
-	fmgc.FMGCInternal.crzFt = 8000;
-	fmgc.FMGCInternal.crzSet = 1;
-	fmgc.FMGCInternal.zfw = 116.6;
-	fmgc.FMGCInternal.zfwSet = 1;
-	fmgc.FMGCInternal.ldgConfig3 = 1;
-	fmgc.FMGCInternal.ldgConfigFull = 0;
-	fmgc.FMGCInternal.phase = 4;
-}
 
 var landing = func {
 	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 0);
 	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 0);
 	taxi();
-		var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
-			if (pts.Engines.Engine.state[0].getValue() == 3) {
-				print("starting landing engines");
-				removelistener(eng_one_chk_c);
-				#pts.Controls.Gear.leverCockpit.setValue(1);
-				setprop("/controls/flight/elevator-trim", -0.047);
-				setprop("/controls/switches/strobe", 1.0);
-				setprop("/controls/lighting/taxi-light-switch", 0);
-				setprop("/controls/switches/landing-lights-l", 1);
-				setprop("/controls/switches/landing-lights-r", 1);
-				setprop("/controls/lighting/turnoff-light-switch", 0);
-				pts.Controls.Flight.speedbrakeArm.setValue(1);
-				setprop("/controls/atc/mode-knob", 4);
-				atc.transponderPanel.modeSwitch(5);
-				setprop("/controls/flight/flaps", 1);
-				systems.Autobrake.arm_autobrake(2);
-				#core.toggleSTD();
-				set_eng(0.555);
-				setprop("/it-autoflight/input/kts", 140);
-				fcu.FCUController.SPDPush();
-				#setprop("/it-autoflight/input/hdg", 90);
-				#fcu.FCUController.HDGPush();
-				setprop("/it-autoflight/input/alt", 3000);
-				fcu.FCUController.ALTPull();
-				settimer(func {
-					set_mcdu();
-				}, 2);
-                # taxib done at qnh set
-				settimer(func {
-					mcdu_land();
-				}, 4);
-			}
-		});
+	var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
+		if (pts.Engines.Engine.state[0].getValue() == 3) {
+			print("starting landing engines");
+			removelistener(eng_one_chk_c);
+			#pts.Controls.Gear.leverCockpit.setValue(1);
+			setprop("/controls/flight/elevator-trim", -0.047);
+			setprop("/controls/switches/strobe", 1.0);
+			setprop("/controls/lighting/taxi-light-switch", 0);
+			setprop("/controls/switches/landing-lights-l", 1);
+			setprop("/controls/switches/landing-lights-r", 1);
+			setprop("/controls/lighting/turnoff-light-switch", 0);
+			pts.Controls.Flight.speedbrakeArm.setValue(1);
+			setprop("/controls/atc/mode-knob", 4);
+			atc.transponderPanel.modeSwitch(5);
+			setprop("/controls/flight/flaps", 1);
+			systems.Autobrake.arm_autobrake(2);
+			#core.toggleSTD();
+			set_eng(0.555);
+			setprop("/it-autoflight/input/kts", 140);
+			fcu.FCUController.SPDPush();
+			#setprop("/it-autoflight/input/hdg", 90);
+			#fcu.FCUController.HDGPush();
+			setprop("/it-autoflight/input/alt", 3000);
+			fcu.FCUController.ALTPull();
+			settimer(func {
+				set_mcdu();
+			}, 2);
+			# taxib done at qnh set
+			settimer(func {
+				mcdu_land();
+			}, 4);
+		}
+	});
 }
 var reset_athr = func {
 	# CL detent
@@ -775,47 +751,71 @@ var set_eng = func(val) {
 	setprop("/controls/engines/engine[0]/throttle", val);
 	setprop("/controls/engines/engine[1]/throttle", val);
 }
+var reset_iesi = func {
+	# IESI doesn't like the jbsim shift
+	setprop("/instrumentation/iesi/att-reset-cmd", true);
+	settimer(func {
+		setprop("/instrumentation/iesi/att-reset-cmd", false);
+	}, 2.5);
+}
 
 var set_mcdu = func {
-	print("mcdu_appr");
+	print("generic set_mcdu for flying plane");
 	fmgc.flightPlanController.reset(2);
 	fmgc.flightPlanController.init();
 	fmgc.FMGCInternal.altAirport = "EDDW";
 	fmgc.FMGCInternal.altAirportSet = 1;
-	var aprt = getprop("/sim/startup/options/airport");
+	var aprt = getprop("/sim/startup/options/airport") or 'EDDH';
 	fmgc.FMGCInternal.depApt = aprt;
 	fmgc.FMGCInternal.arrApt = aprt;
 	fmgc.FMGCInternal.toFromSet = 1;
 	fmgc.flightPlanController.updateAirports(fmgc.FMGCInternal.depApt, fmgc.FMGCInternal.arrApt, 2);
-	fmgc.FMGCInternal.destMag = getprop("/environment/metar[0]/base-wind-dir-deg") or 0;
-	fmgc.FMGCInternal.destMagSet = 1;
-	fmgc.FMGCInternal.destWind = getprop("/environment/metar[0]/base-wind-speed-kt") or 0;
-	fmgc.FMGCInternal.destWindSet = 1;
-	setprop("/FMGC/internal/dest-qnh", getprop("/environment/metar[0]/pressure-inhg") or 29.92);
-	setprop("/FMGC/internal/dest-temp", getprop("/environment/metar[0]/temperature-degc") or 15);
 	fmgc.updateARPT();
 	fmgc.updateArptLatLon();
 	fmgc.FMGCInternal.costIndex = 30;
 	fmgc.FMGCInternal.costIndexSet = 1;
 	fmgc.FMGCInternal.flightNum = "CCC666";
 	fmgc.FMGCInternal.flightNumSet = 1;
-	fmgc.FMGCInternal.crzFt = 3000;
+	fmgc.FMGCInternal.crzFt = 30000;
 	fmgc.FMGCInternal.crzSet = 1;
 	fmgc.FMGCInternal.zfw = 116.6;
 	fmgc.FMGCInternal.zfwSet = 1;
+}
+
+var mcdu_appr = func {
+	fcu.FCUController.ATHR();
+	fcu.FCUController.AP1();
+    # set the plane in normal motion again
+	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 4);
+	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 1);
+	print("mcdu_appr");
+	fmgc.FMGCInternal.phase = 4;
+	fmgc.FMGCInternal.transAlt = 8000;
+	fmgc.FMGCInternal.transAltSet = 1;
+    # FIXME transition altitude
+	reset_iesi();
+}
+
+var mcdu_land = func {
+	fcu.FCUController.ATHR();
+	fcu.FCUController.AP1();
+	fmgc.FMGCInternal.destMag = getprop("/environment/metar[0]/base-wind-dir-deg") or 0;
+	fmgc.FMGCInternal.destMagSet = 1;
+	fmgc.FMGCInternal.destWind = getprop("/environment/metar[0]/base-wind-speed-kt") or 0;
+	fmgc.FMGCInternal.destWindSet = 1;
+	setprop("/FMGC/internal/dest-qnh", getprop("/environment/metar[0]/pressure-inhg") or 29.92);
+	setprop("/FMGC/internal/dest-temp", getprop("/environment/metar[0]/temperature-degc") or 15);
+    # set the plane in normal motion again
+	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 4);
+	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 1);
+	fmgc.FMGCInternal.transAlt = 8000;
+	fmgc.FMGCInternal.transAltSet = 1;
 	fmgc.FMGCInternal.ldgConfig3 = 0;
 	fmgc.FMGCInternal.ldgConfigFull = 1;
 	# VAPPR = VLS + 5 * 1/3* headwind
 	fmgc.FMGCInternal.vapp_appr = 138;
 	fmgc.FMGCInternal.vappSpeedSet = 1;
 	fmgc.FMGCInternal.phase = 4;
-}
-
-var mcdu_land = func {
-	fcu.FCUController.ATHR();
-	fcu.FCUController.AP1();
-	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 4);
-	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 1);
 	settimer(func {
         print("MCDU APPR SET");
         if (getprop("/it-autoflight/output/ap1") == 0) {
@@ -823,17 +823,10 @@ var mcdu_land = func {
         }
         fcu.FCUController.AP2();
         fmgc.FMGCInternal.decel = 1;
-        #fmgc.FMGCInternal.crzSet = 1;
-        #setprop("/instrumentation/nd/symbols/decel/show", 0);
         fmgc.FMGCInternal.phase = 5;
         reset_athr();
-        # IESI doesn't like the jbsim shift
-		setprop("/instrumentation/iesi/att-reset-cmd", true);
-		settimer(func {
-			setprop("/instrumentation/iesi/att-reset-cmd", false);
-		}, 2.5);
         #fcu.FCUController.ATHR();
-
+		reset_iesi();
 	}, 2);
 	fcu.FCUController.SPDPush();
 	setprop("/modes/pfd/ILS1", 1);

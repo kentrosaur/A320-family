@@ -9,7 +9,7 @@
 		Initial Airspeed is set to 210 knots unless specified otherwise (eg. --vc=120)
 		You should also set an --altitude=... setting to start in-air.
 
-		Start this state with --state=cruise.
+		Start this state with --state=approach
 	</description>
 
 	<overlay>
