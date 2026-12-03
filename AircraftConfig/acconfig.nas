@@ -641,8 +641,8 @@ var cruise = func {
 			atc.transponderPanel.modeSwitch(5);
 			set_eng(0.555);
 			core.toggleSTD();
-#				fcu.FCUController.SPDPush();
-#				fcu.FCUController.HDGPush();
+			#fcu.FCUController.SPDPush();
+			#fcu.FCUController.HDGPush();
 			setprop("/it-autoflight/input/kts", 270);
 			#setprop("/it-autoflight/input/hdg", 90);
 			setprop("/it-autoflight/input/alt", 27000);
@@ -657,6 +657,9 @@ var cruise = func {
 var cruise_b = func {
 	fcu.FCUController.ATHR();
 	fcu.FCUController.AP1();
+	set_mcdu();
+	fmgc.FMGCInternal.phase = 3;
+	fmgc.FMGCNodes.phase.setValue(3);
 	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 4);
 	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 1);
 }
@@ -667,7 +670,7 @@ var approach = func {
 	taxi();
 	var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
 		if (pts.Engines.Engine.state[0].getValue() == 3) {
-			print("starting approach engines");
+			#print("starting approach engines");
 			removelistener(eng_one_chk_c);
 			pts.Controls.Gear.leverCockpit.setValue(0);
 			setprop("/controls/flight/elevator-trim", -0.047);
@@ -705,20 +708,20 @@ var landing = func {
 	taxi();
 	var eng_one_chk_c = setlistener("/engines/engine[0]/state", func {
 		if (pts.Engines.Engine.state[0].getValue() == 3) {
-			print("starting landing engines");
+			#print("starting landing engines");
 			removelistener(eng_one_chk_c);
 			#pts.Controls.Gear.leverCockpit.setValue(1);
 			setprop("/controls/flight/elevator-trim", -0.047);
 			setprop("/controls/switches/strobe", 1.0);
-			setprop("/controls/lighting/taxi-light-switch", 0);
+			setprop("/controls/lighting/taxi-light-switch", 1);
 			setprop("/controls/switches/landing-lights-l", 1);
 			setprop("/controls/switches/landing-lights-r", 1);
-			setprop("/controls/lighting/turnoff-light-switch", 0);
+			setprop("/controls/lighting/turnoff-light-switch", 1);
 			pts.Controls.Flight.speedbrakeArm.setValue(1);
 			setprop("/controls/atc/mode-knob", 4);
 			atc.transponderPanel.modeSwitch(5);
 			setprop("/controls/flight/flaps", 1);
-			systems.Autobrake.arm_autobrake(2);
+			systems.Autobrake.arm_autobrake(1);
 			#core.toggleSTD();
 			set_eng(0.555);
 			setprop("/it-autoflight/input/kts", 140);
@@ -760,7 +763,7 @@ var reset_iesi = func {
 }
 
 var set_mcdu = func {
-	print("generic set_mcdu for flying plane");
+	#print("generic set_mcdu for flying plane");
 	fmgc.flightPlanController.reset(2);
 	fmgc.flightPlanController.init();
 	fmgc.FMGCInternal.altAirport = "EDDW";
@@ -774,6 +777,7 @@ var set_mcdu = func {
 	fmgc.updateArptLatLon();
 	fmgc.FMGCInternal.costIndex = 30;
 	fmgc.FMGCInternal.costIndexSet = 1;
+	fmgc.FMGCNodes.cost-index.setValue(30);
 	fmgc.FMGCInternal.flightNum = "CCC666";
 	fmgc.FMGCInternal.flightNumSet = 1;
 	fmgc.FMGCInternal.crzFt = 30000;
@@ -788,8 +792,8 @@ var mcdu_appr = func {
     # set the plane in normal motion again
 	setprop("/fdm/jsbsim/simulation/integrator/position/translational", 4);
 	setprop("/fdm/jsbsim/simulation/integrator/position/rotational", 1);
-	print("mcdu_appr");
 	fmgc.FMGCInternal.phase = 4;
+	fmgc.FMGCNodes.phase.setValue(4);
 	fmgc.FMGCInternal.transAlt = 8000;
 	fmgc.FMGCInternal.transAltSet = 1;
     # FIXME transition altitude
@@ -813,19 +817,20 @@ var mcdu_land = func {
 	fmgc.FMGCInternal.ldgConfig3 = 0;
 	fmgc.FMGCInternal.ldgConfigFull = 1;
 	# VAPPR = VLS + 5 * 1/3* headwind
-	fmgc.FMGCInternal.vapp_appr = 138;
-	fmgc.FMGCInternal.vappSpeedSet = 1;
+	#fmgc.FMGCInternal.vapp_appr = 138;
+	#fmgc.FMGCInternal.vappSpeedSet = 1;
 	fmgc.FMGCInternal.phase = 4;
+	fmgc.FMGCNodes.phase.setValue(4);
 	settimer(func {
-        print("MCDU APPR SET");
-        if (getprop("/it-autoflight/output/ap1") == 0) {
-            fcu.FCUController.AP1();
-        }
-        fcu.FCUController.AP2();
-        fmgc.FMGCInternal.decel = 1;
-        fmgc.FMGCInternal.phase = 5;
-        reset_athr();
-        #fcu.FCUController.ATHR();
+		if (getprop("/it-autoflight/output/ap1") == 0) {
+			fcu.FCUController.AP1();
+		}
+		fcu.FCUController.AP2();
+		fmgc.FMGCInternal.decel = 1;
+		fmgc.FMGCInternal.phase = 5;
+		fmgc.FMGCNodes.phase.setValue(5);
+		reset_athr();
+		#fcu.FCUController.ATHR();
 		reset_iesi();
 	}, 2);
 	fcu.FCUController.SPDPush();
